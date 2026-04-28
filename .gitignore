@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.planning/
+.claude/settings.local.json
+.env
+.env.local
+src/lib/client-id.ts

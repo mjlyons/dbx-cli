@@ -1,0 +1,42 @@
+{
+  "name": "@mjlyons/dbx-cli",
+  "version": "0.1.0",
+  "description": "Dropbox CLI for creating shared view links",
+  "type": "module",
+  "bin": {
+    "dbx-cli": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "generate:client-id": "node scripts/generate-client-id.mjs",
+    "build": "npm run generate:client-id && tsc",
+    "test": "npm run generate:client-id && vitest run --reporter=verbose"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mjlyons/dbx-cli.git"
+  },
+  "homepage": "https://github.com/mjlyons/dbx-cli#readme",
+  "bugs": {
+    "url": "https://github.com/mjlyons/dbx-cli/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.6.2",
+    "commander": "^14.0.3",
+    "open": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.4"
+  }
+}
