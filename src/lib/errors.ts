@@ -13,9 +13,9 @@ export class FileTooLargeError extends Error {
 export class DropboxApiError extends Error {
   readonly tag: string;
 
-  constructor(operation: string, errorBody: Record<string, unknown>) {
+  constructor(operation: string, errorBody: Record<string, unknown>, status?: number, rawText?: string) {
     const tag = extractTag(errorBody);
-    const entry = mapDropboxError(tag, operation);
+    const entry = mapDropboxError(tag, operation, errorBody, status, rawText);
     super(entry.message);
     this.name = 'DropboxApiError';
     this.tag = tag;
@@ -83,11 +83,15 @@ export const SHARE_ERROR_CATALOG: Record<string, ErrorCatalogEntry> = {
  * Map a Dropbox API .tag error value to a human-readable message.
  * Returns catalog entry if found, otherwise a fallback with the raw tag.
  */
-export function mapDropboxError(tag: string, operation: string): ErrorCatalogEntry {
+export function mapDropboxError(tag: string, operation: string, errorBody?: Record<string, unknown>, status?: number, rawText?: string): ErrorCatalogEntry {
   const catalog = operation === 'upload' ? UPLOAD_ERROR_CATALOG : SHARE_ERROR_CATALOG;
   const entry = catalog[tag];
   if (entry) {
     return entry;
   }
-  return { message: `Dropbox API error: ${tag}`, exitCode: 1 };
+  const statusStr = status ? ` (HTTP ${status})` : '';
+  const detail = tag !== 'unknown'
+    ? tag
+    : (rawText?.trim() || JSON.stringify(errorBody ?? {}));
+  return { message: `Dropbox API error (${operation})${statusStr}: ${detail}`, exitCode: 1 };
 }

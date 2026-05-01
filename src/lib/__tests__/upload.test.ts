@@ -78,6 +78,7 @@ describe('uploadFile', () => {
     const dropboxApiArg = JSON.parse(headers['Dropbox-API-Arg']);
 
     expect(dropboxApiArg.autorename).toBe(true);
+    expect(dropboxApiArg.strict_conflict).toBe(true);
   });
 
   it('sets path to /share-link/{filename}', async () => {
@@ -112,8 +113,8 @@ describe('uploadFile', () => {
       'fetch',
       vi.fn().mockResolvedValue({
         ok: false,
-        json: () =>
-          Promise.resolve({ error: { '.tag': 'payload_too_large' } }),
+        status: 409,
+        text: () => Promise.resolve(JSON.stringify({ error: { '.tag': 'payload_too_large' } })),
       }),
     );
 
