@@ -8,6 +8,7 @@ import { CLIENT_ID } from './client-id.js';
 export { CLIENT_ID };
 export const AUTHORIZE_URL = 'https://www.dropbox.com/oauth2/authorize';
 export const TOKEN_URL = 'https://api.dropboxapi.com/oauth2/token';
+export const CALLBACK_PORT = 8085;
 
 /** Generate a cryptographically random PKCE code_verifier (43 base64url chars from 32 random bytes). */
 function generateCodeVerifier(): string {

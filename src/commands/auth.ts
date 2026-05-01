@@ -1,6 +1,4 @@
 import { Command } from 'commander';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { createInterface } from 'node:readline';
 import open from 'open';
 import {
@@ -9,6 +7,7 @@ import {
   waitForAuthCode,
   exchangeCodeForTokens,
   CLIENT_ID,
+  CALLBACK_PORT,
 } from '../lib/oauth.js';
 import { ensureConfigDir, writeCredentials } from '../lib/config.js';
 import { logError } from '../lib/logger.js';
@@ -53,20 +52,13 @@ export function registerAuthCommand(program: Command): void {
 
           code = await promptForAuthCode();
         } else {
-          // Discover a free port for the callback server
-          const server = createServer();
-          await new Promise<void>((resolve) => server.listen(0, resolve));
-          const port = (server.address() as AddressInfo).port;
-          server.close();
-          await new Promise<void>((resolve) => server.on('close', resolve));
-
-          redirectUri = `http://localhost:${port}/callback`;
+          redirectUri = `http://localhost:${CALLBACK_PORT}/callback`;
           const authUrl = buildAuthorizationUrl({ clientId: CLIENT_ID, redirectUri, codeChallenge });
 
           console.error('Opening browser for Dropbox authorization...');
           console.error(`If the browser doesn't open, visit: ${authUrl}`);
 
-          const codePromise = waitForAuthCode(port, AUTH_TIMEOUT_MS);
+          const codePromise = waitForAuthCode(CALLBACK_PORT, AUTH_TIMEOUT_MS);
           await open(authUrl);
           code = await codePromise;
         }
