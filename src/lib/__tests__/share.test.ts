@@ -98,8 +98,8 @@ describe('createSharedLink', () => {
       'fetch',
       vi.fn().mockResolvedValue({
         ok: false,
-        json: () =>
-          Promise.resolve({ error: { '.tag': 'settings_error' } }),
+        status: 409,
+        text: () => Promise.resolve(JSON.stringify({ error: { '.tag': 'settings_error' } })),
       }),
     );
 

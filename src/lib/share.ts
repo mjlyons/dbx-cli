@@ -47,8 +47,11 @@ export async function createSharedLink(
 
   // 5. Handle errors
   if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({}));
-    throw new DropboxApiError('share', errorBody as Record<string, unknown>);
+    const rawText = await response.text();
+    let errorBody: Record<string, unknown> = {};
+    try { errorBody = JSON.parse(rawText); } catch { /* not JSON */ }
+
+    throw new DropboxApiError('share', errorBody, response.status, rawText);
   }
 
   // 6. Parse and validate success response

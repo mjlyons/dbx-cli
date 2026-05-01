@@ -50,8 +50,8 @@ export async function uploadFile(
     path: `/share-link/${filename}`,
     mode: 'add',
     autorename: true,
+    strict_conflict: true,
     mute: false,
-    strict_conflict: false,
     content_hash: contentHash,
   });
 
@@ -73,8 +73,10 @@ export async function uploadFile(
 
   // 9. Handle errors
   if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({}));
-    throw new DropboxApiError('upload', errorBody as Record<string, unknown>);
+    const rawText = await response.text();
+    let errorBody: Record<string, unknown> = {};
+    try { errorBody = JSON.parse(rawText); } catch { /* not JSON */ }
+    throw new DropboxApiError('upload', errorBody, response.status, rawText);
   }
 
   // 10. Parse and validate success response
